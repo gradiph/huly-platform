@@ -1,4 +1,4 @@
-import { type AnyAttribute, type Client } from '@hcengineering/core'
+import { type AnyAttribute, type Client, type Doc } from '@hcengineering/core'
 
 /**
  * @public
@@ -7,6 +7,14 @@ export interface KeyedAttribute {
   key: string
   attr: AnyAttribute
 }
+
+export interface AttributeReadonlyGuardArgs {
+  attribute: AnyAttribute
+  attributeKey: string
+  object: Doc | Record<string, any>
+}
+
+export type AttributeReadonlyGuard = (args: AttributeReadonlyGuardArgs) => boolean
 
 export { updateAttribute } from '@hcengineering/core'
 

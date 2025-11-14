@@ -14,7 +14,7 @@
 -->
 <script lang="ts">
   import { Doc, Mixin } from '@hcengineering/core'
-  import { getClient } from '@hcengineering/presentation'
+  import { getClient, type AttributeReadonlyGuard } from '@hcengineering/presentation'
   import setting from '@hcengineering/setting'
 
   import ClassAttributeBar from './ClassAttributeBar.svelte'
@@ -26,6 +26,7 @@
   export let allowedCollections: string[] = []
   export let showHeader: boolean = true
   export let readonly: boolean = false
+  export let forceReadonly: AttributeReadonlyGuard | undefined = undefined
 
   const client = getClient()
   const hierarchy = client.getHierarchy()
@@ -44,6 +45,7 @@
   allowedCollections={_allowedCollections}
   {showHeader}
   {readonly}
+  {forceReadonly}
   isMainClass
   on:update
 />
@@ -57,6 +59,7 @@
         {ignoreKeys}
         {to}
         {readonly}
+        {forceReadonly}
         allowedCollections={_allowedCollections}
         {showHeader}
         on:update

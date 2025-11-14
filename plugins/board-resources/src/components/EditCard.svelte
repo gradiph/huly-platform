@@ -16,9 +16,9 @@
 <script lang="ts">
   import { Attachments } from '@hcengineering/attachment-resources'
   import type { Card } from '@hcengineering/board'
-  import core, { Class, Doc, Mixin, Ref, Space } from '@hcengineering/core'
+  import core, { AccountRole, Class, Doc, Mixin, Ref, Space, getCurrentAccount, hasAccountRole } from '@hcengineering/core'
   import { Panel } from '@hcengineering/panel'
-  import { createQuery, getClient } from '@hcengineering/presentation'
+  import { createQuery, getClient, type AttributeReadonlyGuard } from '@hcengineering/presentation'
   import { StyledTextBox } from '@hcengineering/text-editor-resources'
   import { Button, EditBox, IconMoreH } from '@hcengineering/ui'
   import { DocAttributeBar, ParentsNavigator, invokeAction, showMenu } from '@hcengineering/view-resources'
@@ -79,6 +79,13 @@
   onMount(() => {
     dispatch('open', { ignoreKeys: ['comments', 'number', 'title'] })
   })
+
+  const customFieldReadonlyGuard: AttributeReadonlyGuard = ({ attribute }) => {
+    if (attribute.isCustom === true) {
+      return !hasAccountRole(getCurrentAccount(), AccountRole.Maintainer)
+    }
+    return false
+  }
 </script>
 
 {#if object !== undefined}
@@ -129,8 +136,14 @@
       <Attachments objectId={_id} {_class} space={object.space} attachments={object.attachments ?? 0} />
     </div>
     <svelte:fragment slot="custom-attributes" let:direction>
-      {#if direction === 'column'}
-        <DocAttributeBar {object} {mixins} {ignoreKeys} {allowedCollections} />
+        {#if direction === 'column'}
+          <DocAttributeBar
+            {object}
+            {mixins}
+            {ignoreKeys}
+            {allowedCollections}
+            forceReadonly={customFieldReadonlyGuard}
+          />
         <!-- TODO: adjust rest actions -->
         <CardActions bind:value={object} />
       {:else}

@@ -15,8 +15,8 @@
 -->
 <script lang="ts">
   import contact from '@hcengineering/contact'
-  import core, { Class, Doc, Mixin, Ref, RefTo } from '@hcengineering/core'
-  import { AttributesBar, getClient, KeyedAttribute } from '@hcengineering/presentation'
+  import core, { AccountRole, Class, Doc, Mixin, Ref, RefTo, getCurrentAccount, hasAccountRole } from '@hcengineering/core'
+  import { AttributesBar, getClient, KeyedAttribute, type AttributeReadonlyGuard } from '@hcengineering/presentation'
   import { UserBox } from '@hcengineering/contact-resources'
   import { Task } from '@hcengineering/task'
   import task from '../plugin'
@@ -59,29 +59,57 @@
   const taskKeys = ['status', 'assignee']
 
   $: filtredKeys = keys.filter((p) => !taskKeys.includes(p.key)) // todo
+
+  const customFieldReadonlyGuard: AttributeReadonlyGuard = ({ attribute }) => {
+    if (attribute.isCustom === true) {
+      return !hasAccountRole(getCurrentAccount(), AccountRole.Maintainer)
+    }
+    return false
+  }
 </script>
 
 {#if !vertical}
   <div class="task-attr-header">
     <div class="flex-center">
-      <UserBox
-        _class={getAssigneeClass(object)}
-        label={assigneeTitle}
-        placeholder={assigneeTitle}
-        bind:value={object.assignee}
-        on:change={change}
-        allowDeselect
-        {readonly}
-        titleDeselect={task.string.TaskUnAssign}
-      />
-      <div class="column">
-        <AttributesBar {object} _class={object._class} keys={filtredKeys} {readonly} />
-      </div>
+        <UserBox
+          _class={getAssigneeClass(object)}
+          label={assigneeTitle}
+          placeholder={assigneeTitle}
+          bind:value={object.assignee}
+          on:change={change}
+          allowDeselect
+          {readonly}
+          titleDeselect={task.string.TaskUnAssign}
+        />
+        <div class="column">
+          <AttributesBar
+            {object}
+            _class={object._class}
+            keys={filtredKeys}
+            {readonly}
+            forceReadonly={customFieldReadonlyGuard}
+          />
+        </div>
     </div>
-    <AttributesBar {object} _class={object._class} keys={['status']} showHeader={false} {readonly} />
+      <AttributesBar
+        {object}
+        _class={object._class}
+        keys={['status']}
+        showHeader={false}
+        {readonly}
+        forceReadonly={customFieldReadonlyGuard}
+      />
   </div>
 {:else}
-  <DocAttributeBar {object} {ignoreKeys} {mixins} {allowedCollections} {readonly} on:update />
+    <DocAttributeBar
+      {object}
+      {ignoreKeys}
+      {mixins}
+      {allowedCollections}
+      {readonly}
+      forceReadonly={customFieldReadonlyGuard}
+      on:update
+    />
 {/if}
 
 <style lang="scss">
