@@ -18,7 +18,7 @@
   import type { AnySvelteComponent, ButtonKind, ButtonSize } from '@hcengineering/ui'
   import { Icon, Label, tooltip } from '@hcengineering/ui'
   import { createEventDispatcher } from 'svelte'
-  import { getAttribute, KeyedAttribute, updateAttribute } from '../attributes'
+  import { getAttribute, KeyedAttribute, type AttributeReadonlyGuard, updateAttribute } from '../attributes'
   import { getAttributeEditor, getClient } from '../utils'
   import view from '@hcengineering/view'
 
@@ -37,6 +37,7 @@
   export let size: ButtonSize = 'large'
   export let width: string | undefined = '100%'
   export let justify: 'left' | 'center' = 'left'
+  export let forceReadonly: AttributeReadonlyGuard | undefined = undefined
 
   const client = getClient()
   const hierarchy = client.getHierarchy()
@@ -67,7 +68,8 @@
 
   $: attribute = typeof key === 'string' ? hierarchy.getAttribute(_class, key) : key.attr
   $: attributeKey = typeof key === 'string' ? key : key.key
-  $: isReadonly = readonly || (attribute.readonly ?? false)
+  $: guardReadonly = forceReadonly?.({ attribute, attributeKey, object }) ?? false
+  $: isReadonly = readonly || (attribute.readonly ?? false) || guardReadonly
 
   $: icon = attribute?.icon ?? attribute?.type?.icon
 </script>

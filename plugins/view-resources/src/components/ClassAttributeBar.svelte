@@ -15,7 +15,14 @@
 <script lang="ts">
   import core, { Class, Doc, Rank, Ref, toRank } from '@hcengineering/core'
   import { IntlString } from '@hcengineering/platform'
-  import { AttributesBar, KeyedAttribute, createQuery, getAttribute, getClient } from '@hcengineering/presentation'
+  import {
+    AttributesBar,
+    KeyedAttribute,
+    type AttributeReadonlyGuard,
+    createQuery,
+    getAttribute,
+    getClient
+  } from '@hcengineering/presentation'
   import setting, { settingId } from '@hcengineering/setting'
   import { Button, Label, getCurrentResolvedLocation, navigate } from '@hcengineering/ui'
   import { getFiltredKeys, isCollectionAttr, restrictionStore } from '../utils'
@@ -30,6 +37,7 @@
   export let draft = false
   export let showHeader: boolean = true
   export let isMainClass: boolean = false
+  export let forceReadonly: AttributeReadonlyGuard | undefined = undefined
 
   const client = getClient()
   const hierarchy = client.getHierarchy()
@@ -113,7 +121,7 @@
 {/if}
 {#if keys.length}
   <div class="collapsed-container" class:collapsed>
-    <AttributesBar {_class} {object} {keys} {readonly} {draft} on:update />
+    <AttributesBar {_class} {object} {keys} {readonly} {draft} {forceReadonly} on:update />
   </div>
 {/if}
 

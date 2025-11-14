@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import type { Class, Doc, Ref } from '@hcengineering/core'
-  import { KeyedAttribute } from '../attributes'
+  import { KeyedAttribute, type AttributeReadonlyGuard } from '../attributes'
   import AttributeBarEditor from './AttributeBarEditor.svelte'
 
   export let object: Doc | Record<string, any>
@@ -24,10 +24,11 @@
   export let showHeader: boolean = true
   export let readonly = false
   export let draft = false
+  export let forceReadonly: AttributeReadonlyGuard | undefined = undefined
 </script>
 
 <div class="popupPanel-body__aside-grid inCollapsed">
   {#each keys as key (typeof key === 'string' ? key : key.key)}
-    <AttributeBarEditor {key} {_class} {object} {showHeader} {readonly} {draft} on:update />
+    <AttributeBarEditor {key} {_class} {object} {showHeader} {readonly} {draft} {forceReadonly} on:update />
   {/each}
 </div>
